@@ -1,0 +1,63 @@
+﻿# KPI Schedule
+
+A class schedule app for students of Igor Sikorsky Kyiv Polytechnic Institute (KPI), for **Windows 11** and **Android**. It is not an official KPI product.
+
+[Українською](README.uk.md) · License: [MIT](LICENSE)
+
+## Features
+
+- Loads the schedule of your group from [schedule.kpi.ua](https://schedule.kpi.ua) and keeps an offline copy. The default group is IP-o51 (`groupId=5835`); change it in Settings.
+- Detects the current week (1st or 2nd) automatically. You can correct it manually.
+- Highlights the current and the next class, with progress of the current one.
+- Per-subject Zoom, Google Meet or Telegram links: one shared link, or separate ones for lectures and for practicals/labs. Class cards get a **Join** button.
+- Notifications N minutes before a class (5, 10, 15 or 30) and at its start, with **Join** and **Remind in 5 min** actions.
+- All timing uses the Europe/Kyiv time zone, so reminders are correct wherever you are. Local time can be shown next to it.
+- Ukrainian (default) and English interface.
+- Native look: Fluent Design with Mica on Windows, Material 3 with dynamic colors on Android.
+
+## Background behavior
+
+- **Android:** reminders are scheduled with `AlarmManager` for the next 28 days and survive reboots. On Xiaomi/HyperOS also allow *Autostart* and set battery to *No restrictions* for the app.
+- **Windows:** reminders are scheduled toasts delivered by the OS even when the app is closed. An optional *Launch with Windows* toggle (off by default) refreshes the schedule silently at sign-in.
+
+## Build from source
+
+Requirements: [Flutter](https://docs.flutter.dev/get-started/install) 3.50+, Visual Studio 2022+ with *Desktop development with C++* (Windows), Android Studio with API 37 and NDK 28.2.13676358 (Android), `nuget.exe` on PATH, Windows Developer Mode.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup.ps1   # first run: generates platform folders
+flutter run -d windows
+flutter run -d <android-device-id>
+flutter test
+```
+
+Release builds:
+
+```powershell
+flutter build windows --release
+flutter build apk --release
+```
+
+Notes:
+
+- Build from a path with **ASCII characters only**; the Android Gradle plugin and the Windows AOT compiler fail on Cyrillic paths.
+- The schedule site only serves real browsers, so the app loads it in a hidden WebView (WebView2 on Windows, `webview_flutter` on Android) and parses the embedded Next.js data. Group list comes from `https://cdn.cloud.kpi.ua/schedule-groups-ukrainian.json`.
+- More details (in Ukrainian): [README.uk.md](README.uk.md).
+
+## Project structure
+
+```
+lib/
+  main.dart                    entry point, splash, headless autostart mode
+  app/app_controller.dart      state: schedule, weeks, current/next class
+  core/                        Kyiv time, UA/EN strings
+  data/                        schedule loader, models, settings
+  services/                    notifications, Windows integration
+  ui/android/                  Material 3
+  ui/windows/                  Fluent UI
+tools/make_icons.py            generates icons from one logo
+```
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,43 @@
+name: kpi_schedule
+description: "Розклад КПІ для Windows та Android: розклад групи, посилання на пари і сповіщення за київським часом."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Дані та зберігання
+  http: ^1.2.2
+  shared_preferences: ^2.3.2
+
+  # Час і сповіщення
+  timezone: ^0.11.0
+  flutter_local_notifications: ^23.0.0
+  url_launcher: ^6.3.1
+
+  # Android: Material You (кольори зі шпалер)
+  dynamic_color: ^1.7.0
+
+  # Windows: Fluent Design, Mica, системний акцентний колір
+  fluent_ui: ^4.11.0
+  flutter_acrylic: ^1.1.4
+  system_theme: ^3.1.2
+  webview_flutter: ^4.14.1
+  flutter_inappwebview_windows: 0.6.0
+  flutter_inappwebview_platform_interface: 1.3.0
+  android_intent_plus: ^6.1.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon/splash.png
