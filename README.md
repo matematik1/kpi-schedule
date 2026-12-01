@@ -76,10 +76,10 @@ The Windows installer is a small custom WPF program (about 150 KB), written in C
 Build:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File installeruild.ps1
+powershell -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
-The result is `dist\KpiSchedule-Setup.exe`. Requirements: Windows 10/11 with .NET Framework 4.8 (included in Windows) and `LICENSE` and `windowsunneresourcespp_icon.ico` in the repository.
+The result is `dist\KpiSchedule-Setup.exe`. Requirements: Windows 10/11 with .NET Framework 4.8 (included in Windows) and `LICENSE` and `windows\runner\resources\app_icon.ico` in the repository.
 
 How it works:
 
