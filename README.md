@@ -63,12 +63,31 @@ lib/
 tools/make_icons.py            generates icons from one logo
 ```
 
+## Building the installer
+
+The Windows installer is a small custom WPF program (about 150 KB), written in C# and compiled with the compiler that ships with Windows. No Visual Studio, Inno Setup or other tools are needed.
+
+| File | Purpose |
+| --- | --- |
+| `installer/Setup.cs` | Installer and uninstaller UI and logic |
+| `installer/app.manifest` | Per-user execution level (no administrator prompt) |
+| `installer/build.ps1` | Build script |
+
+Build:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File installeruild.ps1
+```
+
+The result is `dist\KpiSchedule-Setup.exe`. Requirements: Windows 10/11 with .NET Framework 4.8 (included in Windows) and `LICENSE` and `windowsunneresourcespp_icon.ico` in the repository.
+
+How it works:
+
+- On start it queries the latest GitHub release and downloads the `*windows-x64.zip` asset, so one installer always installs the newest version. To ship an update, publish a new release with such an asset.
+- It installs to `%LOCALAPPDATA%\Programs\KPI Schedule`, creates Start menu and optional desktop shortcuts, and registers the app in Windows "Installed apps".
+- Running it again offers an update or reinstall. The copy saved as `uninstall.exe` in the app folder removes the app, shortcuts and registry entries (settings can be kept).
+- The repository name is set by the `Repo` constant in `Setup.cs`; change it if you fork the project.
+
 ## License
 
 [MIT](LICENSE)
-
-
-## Building the installer
-
-Run `powershell -File installer\build.ps1`. It compiles `installer\Setup.cs` with the C# compiler built into Windows (no extra tools) and writes `dist\KpiSchedule-Setup.exe`. Publish a release that contains a `*windows-x64.zip` asset: the installer picks it up automatically.
-
