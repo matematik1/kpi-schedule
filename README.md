@@ -4,6 +4,11 @@ A class schedule app for students of Igor Sikorsky Kyiv Polytechnic Institute (K
 
 [Українською](README.uk.md) · License: [MIT](LICENSE)
 
+## Install
+
+**Windows 11:** download `KpiSchedule-Setup.exe` from the [latest release](https://github.com/matematik1/kpi-schedule/releases/latest). The small installer checks GitHub for the newest version, shows the license, installs to `%LOCALAPPDATA%\Programs\KPI Schedule` (no administrator rights) and asks before updating. It is available in Ukrainian and English (`/LANG=english` forces English). Run it again to update; uninstall from Windows Settings.
+
+**Android:** download `kpi-schedule-android.apk` from the same page and allow installing from this source.
 ## Features
 
 - Loads the schedule of your group from [schedule.kpi.ua](https://schedule.kpi.ua) and keeps an offline copy. The default group is IP-o51 (`groupId=5835`); change it in Settings.
@@ -61,3 +66,9 @@ tools/make_icons.py            generates icons from one logo
 ## License
 
 [MIT](LICENSE)
+
+
+## Building the installer
+
+Install [Inno Setup 6](https://jrsoftware.org/isinfo.php), then run `ISCC.exe installer\KpiSchedule.iss`. The output is `dist\KpiSchedule-Setup.exe`. Publish a release that contains a `*windows-x64.zip` asset: the installer picks it up automatically.
+
