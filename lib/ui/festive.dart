@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// Акцент новорічної теми: хвойний зелений. Решта кольорів живе в гірлянді.
@@ -14,8 +15,11 @@ const double kGarlandHeight = 26;
 /// Сніг із кучугурами і гірлянда. Не перехоплює натискання.
 ///
 /// Анімація йде 20 кадрів на секунду від таймера, а не з частотою монітора, і
-/// стає на паузу, коли застосунок не у фокусі або в системі вимкнено анімації.
-/// Так у фоні тема не витрачає процесор.
+/// стає на паузу у фоні, щоб не витрачати процесор.
+///
+/// На Windows пауза настає і без фокуса чи з вимкненими анімаціями системи. На
+/// Android ці ознаки не враховуємо: оболонки на кшталт MIUI і режим економії
+/// вимикають системні анімації самі, і сніг завмирав би. Тему вимикають у налаштуваннях.
 class FestiveOverlay extends StatefulWidget {
   const FestiveOverlay({super.key, required this.dark, this.snow = true, this.garland = true, this.garlandTop = 0, this.bottomInset = 0});
 
@@ -35,9 +39,13 @@ class FestiveOverlay extends StatefulWidget {
 
 class _FestiveOverlayState extends State<FestiveOverlay> {
   static const _frame = Duration(milliseconds: 50);
-  final ValueNotifier<double> _time = ValueNotifier(20);
-  late final AppLifecycleListener _lifecycle = AppLifecycleListener(onStateChange: (_) => _sync());
-  Timer? _timer;
+
+  // Один годинник на всі шари: сніг і гірлянда перемальовуються в одному кадрі.
+  static final ValueNotifier<double> _time = ValueNotifier(20);
+  static final Set<_FestiveOverlayState> _running = {};
+  static Timer? _timer;
+
+  late final AppLifecycleListener _lifecycle;
   late final List<_Flake> _flakes = _makeFlakes();
 
   static List<_Flake> _makeFlakes() {
@@ -55,10 +63,19 @@ class _FestiveOverlayState extends State<FestiveOverlay> {
     });
   }
 
-  void _sync() {
+  bool get _shouldRun {
     final state = WidgetsBinding.instance.lifecycleState;
-    final run = !MediaQuery.disableAnimationsOf(context) && (state == null || state == AppLifecycleState.resumed);
-    if (!run) {
+    if (state == null || state == AppLifecycleState.resumed) {
+      return defaultTargetPlatform == TargetPlatform.android || !MediaQuery.disableAnimationsOf(context);
+    }
+    return state == AppLifecycleState.inactive && defaultTargetPlatform == TargetPlatform.android;
+  }
+
+  void _sync() => _setRunning(_shouldRun);
+
+  void _setRunning(bool run) {
+    run ? _running.add(this) : _running.remove(this);
+    if (_running.isEmpty) {
       _timer?.cancel();
       _timer = null;
     } else {
@@ -69,7 +86,7 @@ class _FestiveOverlayState extends State<FestiveOverlay> {
   @override
   void initState() {
     super.initState();
-    _lifecycle; // підписка на зміну фокуса
+    _lifecycle = AppLifecycleListener(onStateChange: (_) => _sync());
   }
 
   @override
@@ -80,9 +97,8 @@ class _FestiveOverlayState extends State<FestiveOverlay> {
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _setRunning(false);
     _lifecycle.dispose();
-    _time.dispose();
     super.dispose();
   }
 

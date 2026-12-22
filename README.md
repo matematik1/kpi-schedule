@@ -92,7 +92,7 @@ The result is `dist\KpiSchedule-Setup.exe`. Requirements: Windows 10/11 with .NE
 
 How it works:
 
-- On start it queries the latest GitHub release and downloads the `*windows-x64.zip` asset, so one installer always installs the newest version. To ship an update, publish a new release with such an asset.
+- On start it queries the latest GitHub release and downloads the `*windows-x64.zip` asset, so one installer always installs the newest version. To ship an update, publish a new release with such an asset. Pack it with `tools/package.ps1`.
 - It installs to `%LOCALAPPDATA%\Programs\KPI Schedule`, creates Start menu and optional desktop shortcuts, and registers the app in Windows "Installed apps".
 - Running it again offers an update or reinstall. The copy saved as `uninstall.exe` in the app folder removes the app, shortcuts and registry entries (settings can be kept).
 - The repository name is set by the `Repo` constant in `Setup.cs`; change it if you fork the project.
