@@ -92,6 +92,14 @@ class SettingsPageM3 extends StatelessWidget {
               value: st.startOn,
               onChanged: (v) => st.startOn = v,
             ),
+            const Divider(height: 1, indent: 16, endIndent: 16),
+            SwitchListTile(
+              secondary: const Icon(Icons.notifications_paused_outlined),
+              title: Text(s.pauseTitle),
+              subtitle: Text(s.pauseDesc),
+              value: st.pauseOnBreaks,
+              onChanged: (v) => st.pauseOnBreaks = v,
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: Align(
@@ -210,6 +218,7 @@ class SettingsPageM3 extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(72, 0, 16, 16),
               child: SegmentedButton<String>(
+                showSelectedIcon: false,
                 segments: const [
                   ButtonSegment(value: 'uk', label: Text('Українська')),
                   ButtonSegment(value: 'en', label: Text('English')),
@@ -230,6 +239,20 @@ class SettingsPageM3 extends StatelessWidget {
                 ],
                 selected: {st.themeMode},
                 onSelectionChanged: (v) => st.themeMode = v.first,
+              ),
+            ),
+            ListTile(leading: const Icon(Icons.ac_unit), title: Text(s.festiveTitle), subtitle: Text(s.festiveDesc)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: SegmentedButton<FestiveMode>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: FestiveMode.auto, label: Text(s.festiveAuto)),
+                  ButtonSegment(value: FestiveMode.on, label: Text(s.on)),
+                  ButtonSegment(value: FestiveMode.off, label: Text(s.off)),
+                ],
+                selected: {st.festiveMode},
+                onSelectionChanged: (v) => st.festiveMode = v.first,
               ),
             ),
           ]),

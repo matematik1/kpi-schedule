@@ -34,6 +34,9 @@ String? localTimeOf(AppController c, DateTime kyivInstant) {
   return KyivTime.hhmm(KyivTime.toDevice(kyivInstant));
 }
 
+/// Сторінка з розкладом сесії групи на сайті КПІ.
+String examScheduleUrl(AppController c) => 'https://schedule.kpi.ua/sessions?groupId=${c.settings.groupId}';
+
 String kyivNowLabel() => KyivTime.hhmm(KyivTime.now());
 
 String? localNowLabel(AppController c) =>

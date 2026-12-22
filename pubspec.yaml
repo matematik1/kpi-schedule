@@ -1,7 +1,7 @@
 name: kpi_schedule
 description: "Розклад КПІ для Windows та Android: розклад групи, посилання на пари і сповіщення за київським часом."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.6.0

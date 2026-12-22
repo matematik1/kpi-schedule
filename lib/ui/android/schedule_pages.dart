@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/app_controller.dart';
+import '../../core/academic_calendar.dart';
 import '../../core/kyiv_time.dart';
 import '../../core/strings.dart';
 import '../../data/models.dart';
@@ -19,6 +20,7 @@ class TodayPageM3 extends StatelessWidget {
       title: s.today,
       subtitle: '${s.longDate(c.today)}. ${s.weekN(c.currentWeek)}',
       lessons: c.todayLessons,
+      isToday: true,
       header: const SizedBox(height: 8),
     );
   }
@@ -131,12 +133,13 @@ class _DayChip extends StatelessWidget {
 }
 
 class _ScheduleScaffold extends StatelessWidget {
-  const _ScheduleScaffold({required this.title, required this.subtitle, required this.lessons, required this.header});
+  const _ScheduleScaffold({required this.title, required this.subtitle, required this.lessons, required this.header, this.isToday = false});
 
   final String title;
   final String subtitle;
   final List<LessonView> lessons;
   final Widget header;
+  final bool isToday;
 
   @override
   Widget build(BuildContext context) {
@@ -183,6 +186,7 @@ class _ScheduleScaffold extends StatelessWidget {
               ),
             ),
           ),
+          if (c.currentBreak case final b?) SliverToBoxAdapter(child: _BreakCard(pause: b)),
           SliverToBoxAdapter(child: header),
           if (c.schedule == null)
             SliverFillRemaining(
@@ -192,6 +196,8 @@ class _ScheduleScaffold extends StatelessWidget {
                 hint: c.loading ? null : s.noScheduleHint,
               ),
             )
+          else if (isToday && c.currentBreak != null)
+            const SliverToBoxAdapter() // усе сказано в картці перерви
           else if (lessons.isEmpty)
             SliverToBoxAdapter(child: _EmptyState(title: s.emptyDay, hint: s.emptyDayHint))
           else
@@ -204,6 +210,58 @@ class _ScheduleScaffold extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Сесія або канікули: до якого числа і коли повернуться пари.
+class _BreakCard extends StatelessWidget {
+  const _BreakCard({required this.pause});
+
+  final StudyBreak pause;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppScope.of(context);
+    final s = S.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final fg = scheme.onTertiaryContainer;
+    final session = pause.kind == BreakKind.session;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Material(
+        color: scheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(24),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(session ? Icons.school_outlined : Icons.ac_unit, color: fg),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(s.breakTitle(pause.kind), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: fg)),
+                    const SizedBox(height: 4),
+                    Text(s.breakText(pause, AcademicCalendar.classesResume(pause)), style: TextStyle(height: 1.4, color: fg)),
+                    if (session)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: FilledButton.tonal(
+                          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                          onPressed: () => NotificationService.openUrl(examScheduleUrl(c)),
+                          child: Text(s.examSchedule),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

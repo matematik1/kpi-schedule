@@ -69,6 +69,12 @@ class WinSettingsPage extends StatelessWidget {
                 subtitle: s.startDesc,
                 trailing: _Toggle(value: st.startOn, onChanged: (v) => st.startOn = v),
               ),
+              _SettingCard(
+                icon: FluentIcons.ringer_off,
+                title: s.pauseTitle,
+                subtitle: s.pauseDesc,
+                trailing: _Toggle(value: st.pauseOnBreaks, onChanged: (v) => st.pauseOnBreaks = v),
+              ),
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Align(
@@ -187,6 +193,20 @@ class WinSettingsPage extends StatelessWidget {
                     ComboBoxItem(value: AppThemeMode.dark, child: Text(s.themeDark)),
                   ],
                   onChanged: (v) => st.themeMode = v ?? st.themeMode,
+                ),
+              ),
+              _SettingCard(
+                icon: FluentIcons.snowflake,
+                title: s.festiveTitle,
+                subtitle: s.festiveDesc,
+                trailing: ComboBox<FestiveMode>(
+                  value: st.festiveMode,
+                  items: [
+                    ComboBoxItem(value: FestiveMode.auto, child: Text(s.festiveAuto)),
+                    ComboBoxItem(value: FestiveMode.on, child: Text(s.on)),
+                    ComboBoxItem(value: FestiveMode.off, child: Text(s.off)),
+                  ],
+                  onChanged: (v) => st.festiveMode = v ?? st.festiveMode,
                 ),
               ),
               const SizedBox(height: 32),

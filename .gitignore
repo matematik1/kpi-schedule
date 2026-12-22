@@ -13,3 +13,4 @@ android/local.properties
 android/key.properties
 windows/flutter/ephemeral/
 dist/
+android/.kotlin/

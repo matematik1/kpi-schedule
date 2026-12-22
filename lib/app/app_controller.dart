@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../core/academic_calendar.dart';
 import '../core/kyiv_time.dart';
 import '../data/kpi_api.dart';
 import '../data/models.dart';
@@ -236,7 +237,7 @@ class AppController extends ChangeNotifier {
       );
     }).toList();
 
-    if (date == today) {
+    if (date == today && breakOn(date) == null) {
       final now = KyivTime.now();
       var nextMarked = false;
       for (final v in list) {
@@ -253,24 +254,45 @@ class AppController extends ChangeNotifier {
     return list;
   }
 
-  List<LessonView> get todayLessons => lessonsOn(today);
+  /// Сесія чи канікули в день [date]. null, якщо йдуть пари або паузу вимкнено в налаштуваннях.
+  StudyBreak? breakOn(DateTime date) => settings.pauseOnBreaks ? AcademicCalendar.on(date) : null;
+
+  StudyBreak? get currentBreak => breakOn(today);
+
+  /// Чи показувати новорічну тему зараз.
+  bool get festive => switch (settings.festiveMode) {
+        FestiveMode.on => true,
+        FestiveMode.off => false,
+        FestiveMode.auto => AcademicCalendar.isFestive(today),
+      };
+
+  /// Пари, які справді відбудуться в день [date]: під час сесії та канікул їх немає.
+  List<LessonView> heldOn(DateTime date) => breakOn(date) == null ? lessonsOn(date) : [];
+
+  List<LessonView> get todayLessons => heldOn(today);
 
   List<LessonView> get selectedLessons => lessonsOn(dateFor(selectedWeek, selectedDay));
 
-  /// Пари на [days] днів уперед, починаючи з сьогодні.
+  /// Пари на [days] днів уперед, починаючи з сьогодні, без сесії та канікул.
   List<LessonView> upcoming(int days) {
     final out = <LessonView>[];
     for (var i = 0; i < days; i++) {
-      out.addAll(lessonsOn(today.add(Duration(days: i))));
+      out.addAll(heldOn(today.add(Duration(days: i))));
     }
     return out;
   }
 
-  /// Найближча пара, що ще не почалась (до двох тижнів уперед).
+  /// Найближча пара, що ще не почалась: до двох тижнів уперед, а якщо на них
+  /// припадає сесія чи канікули, то до двох тижнів після перерви.
   LessonView? get nextLesson {
     final now = KyivTime.now();
-    for (final v in upcoming(14)) {
-      if (v.start.isAfter(now)) return v;
+    const span = Duration(days: 13);
+    final pause = currentBreak ?? breakOn(today.add(span));
+    final last = (pause == null ? today : AcademicCalendar.classesResume(pause)).add(span);
+    for (var d = today; !d.isAfter(last); d = d.add(const Duration(days: 1))) {
+      for (final v in heldOn(d)) {
+        if (v.start.isAfter(now)) return v;
+      }
     }
     return null;
   }

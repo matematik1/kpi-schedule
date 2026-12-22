@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Розклад КПІ: застосунок для Windows і Android</title>
+<meta name="description" content="Безкоштовний застосунок із розкладом пар КПІ: сам визначає тиждень, нагадує про пару, відкриває Zoom чи Meet і мовчить під час сесії та канікул.">
+<meta property="og:title" content="Розклад КПІ">
+<meta property="og:description" content="Розклад пар, посилання на заняття і нагадування за київським часом. Windows і Android.">
+<meta property="og:image" content="https://matematik1.github.io/kpi-schedule/img/logo.png">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#17264d; --red:#d42a36; --yellow:#f4b81c;
+  --bg:#fff; --soft:#edf1f9; --text:#17264d; --sub:#4d5a7c; --line:#cfd8ea; --link:#b81f2b;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1830; --soft:#182343; --text:#eef2fb; --sub:#adb9d6; --line:#2f3d66; --link:#ff8f96}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.6 Geologica,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--yellow);outline-offset:3px;border-radius:4px}
+h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,7vw,76px);font-weight:800;letter-spacing:-.025em}
+h2{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.015em}
+h3{font-size:20px;font-weight:700}
+p{margin:0}
+img{max-width:100%;height:auto;display:block}
+
+.hero{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.garland{position:absolute;inset:0 0 auto;width:100%;height:34px;display:none}
+.festive .garland{display:block}
+nav{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding:36px 0 0;font-size:15px}
+nav a{color:#fff;text-decoration:none;padding:8px 0}
+nav a:hover{text-decoration:underline}
+nav .brand{display:flex;align-items:center;gap:10px;font-weight:700;margin-right:auto}
+nav .brand img{width:36px;height:36px;background:#fff;border-radius:8px;padding:3px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:64px;align-items:center;padding:56px 0 72px}
+.lead{font-size:20px;line-height:1.5;color:#d5def4;max-width:34ch;margin:20px 0 32px}
+.get{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;flex-direction:column;padding:13px 24px;border-radius:10px;font-weight:700;text-decoration:none;line-height:1.3}
+.btn small{font-weight:400;font-size:13px}
+.btn.main{background:var(--yellow);color:#17264d}
+.btn.alt{border:2px solid #7f92c6;color:#fff;padding:11px 22px}
+.btn:hover{filter:brightness(1.08)}
+.note{font-size:14px;color:#b9c6e6;margin-top:18px}
+
+/* Розклад дзвінків як сторінка календаря з логотипа */
+.bells{background:#fff;color:#17264d;border-radius:18px;padding:30px 24px 16px;position:relative}
+.bells::before,.bells::after{content:"";position:absolute;top:-13px;width:14px;height:34px;border-radius:8px;background:#fff;border:3px solid var(--navy)}
+.bells::before{left:64px}.bells::after{right:64px}
+.bells h2{font-size:21px;letter-spacing:0}
+.bells .state{font-size:15px;color:#4d5a7c;margin:4px 0 14px}
+.bells ol{list-style:none;margin:0;padding:0}
+.bells li{display:flex;justify-content:space-between;padding:9px 12px;border-top:1px solid #dbe2f0;font-variant-numeric:tabular-nums}
+.bells li span:first-child{color:#4d5a7c}
+.bells li.now{background:var(--red);color:#fff;border-radius:8px;border-color:transparent;font-weight:700}
+.bells li.now span:first-child{color:#fff}
+
+section{padding:88px 0}
+.soft{background:var(--soft)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:56px;align-items:center}
+.row.flip{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.row p{color:var(--sub);margin-top:16px;max-width:52ch}
+.shot{border-radius:12px;border:1px solid var(--line)}
+.phones{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.phones img{border-radius:26px;border:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px;margin:40px 0 0}
+.facts dt{font-weight:700;font-size:20px}
+.facts dd{margin:6px 0 0;color:var(--sub)}
+
+/* Графік навчального року: ширина = кількість тижнів */
+.year{display:flex;gap:4px;margin:36px 0 0;padding:0;list-style:none}
+.year li{min-width:0;padding-top:14px;border-top:14px solid var(--c)}
+.year b{display:block;font-size:16px}
+.year span{font-size:14px;color:var(--sub);display:block;line-height:1.4}
+.study{--c:#4a72d8}.exam{--c:var(--red)}.rest{--c:var(--yellow)}
+.src{font-size:15px;color:var(--sub);margin-top:28px;max-width:75ch}
+
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:36px}
+.steps ol{padding-left:22px;margin:14px 0 20px}
+.steps li{margin-bottom:10px;padding-left:4px}
+.steps p{color:var(--sub);font-size:15px}
+footer{background:var(--navy);color:#d5def4;padding:64px 0;font-size:15px}
+footer .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+footer h2{font-size:18px;color:#fff;letter-spacing:0;margin-bottom:12px}
+footer a{color:#fff}
+footer ul{list-style:none;padding:0;margin:0}
+footer li{padding:5px 0}
+
+@media (max-width:860px){
+  .top,.row,.row.flip,.steps,footer .cols{grid-template-columns:minmax(0,1fr);gap:40px}
+  section{padding:64px 0}
+  .year{flex-direction:column;gap:0}
+  .year li{flex:none!important;border-top:0;border-left:14px solid var(--c);padding:10px 0 14px 16px}
+}
+@media (max-width:560px){.facts{grid-template-columns:1fr;gap:24px}nav .brand{width:100%}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="garland" id="garland" aria-hidden="true"></svg>
+  <div class="wrap">
+    <nav aria-label="Головне меню">
+      <a class="brand" href="#"><img src="img/logo.png" alt="" width="36" height="36">Розклад КПІ</a>
+      <a href="#features">Можливості</a>
+      <a href="#calendar">Сесія та канікули</a>
+      <a href="#install">Встановлення</a>
+      <a href="https://github.com/matematik1/kpi-schedule">GitHub</a>
+    </nav>
+    <div class="top">
+      <div>
+        <h1>Розклад КПІ</h1>
+        <p class="lead">Застосунок, який знає, який зараз тиждень, нагадує про пару і відкриває її в один клік.</p>
+        <div class="get">
+          <a class="btn main" href="https://github.com/matematik1/kpi-schedule/releases/latest/download/KpiSchedule-Setup.exe">Завантажити для Windows<small>інсталятор</small></a>
+          <a class="btn alt" href="https://github.com/matematik1/kpi-schedule/releases/latest/download/kpi-schedule-android.apk">Завантажити для Android<small>файл APK</small></a>
+        </div>
+        <p class="note">Безкоштовно, з відкритим кодом. <a href="https://github.com/matematik1/kpi-schedule/releases" style="color:#fff">Усі версії</a></p>
+      </div>
+      <div class="bells">
+        <h2>Розклад дзвінків</h2>
+        <p class="state" id="state">Час за Києвом</p>
+        <ol id="bells">
+          <li><span>1 пара</span><span>08:30 – 10:05</span></li>
+          <li><span>2 пара</span><span>10:25 – 12:00</span></li>
+          <li><span>3 пара</span><span>12:20 – 13:55</span></li>
+          <li><span>4 пара</span><span>14:15 – 15:50</span></li>
+          <li><span>5 пара</span><span>16:10 – 17:45</span></li>
+          <li><span>6 пара</span><span>18:30 – 20:05</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="features">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <h2>Посилання на пару завжди під рукою</h2>
+        <p>Один раз додайте Zoom, Google Meet або Telegram до предмета, і на картці пари з’явиться кнопка «Приєднатися до пари». Для лекцій і практик можна задати різні посилання.</p>
+        <p>Розклад вашої групи завантажується із сайту КПІ й лишається доступним без інтернету.</p>
+      </div>
+      <div class="phones">
+        <img src="img/android-today.webp" width="780" height="1688" loading="lazy" alt="Android: сьогоднішні пари з кнопкою «Приєднатися до пари» і новорічною гірляндою">
+        <img src="img/android-week.webp" width="780" height="1688" loading="lazy" alt="Android: розклад тижня з вибором дня і першого чи другого тижня">
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>Нагадування у два етапи</dt><dd>За 5, 10, 15 чи 30 хвилин до пари і в момент її початку. Застосунок для цього не мусить бути відкритим.</dd></div>
+      <div><dt>Київський час будь-де</dt><dd>Якщо ви за кордоном, сповіщення однаково прийде вчасно, а поруч буде ваш місцевий час.</dd></div>
+      <div><dt>Перший чи другий тиждень</dt><dd>Застосунок визначає його сам і підсвічує поточну та наступну пару.</dd></div>
+      <div><dt>Українська й англійська</dt><dd>Світла і темна теми, рідний вигляд Windows 11 та Android, а взимку ще й сніг із гірляндою.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="soft" id="calendar">
+  <div class="wrap">
+    <h2>На сесії та канікулах застосунок мовчить</h2>
+    <p class="src" style="margin-top:14px;font-size:17px">Сповіщення про пари зупиняються 14 грудня і повертаються 1 лютого. Графік 2026/2027 навчального року:</p>
+    <ol class="year">
+      <li class="study" style="flex:15"><b>Пари</b><span>1 вересня – 13 грудня</span></li>
+      <li class="exam" style="flex:5"><b>Сесія</b><span>14 грудня – 3 січня</span></li>
+      <li class="rest" style="flex:5"><b>Канікули</b><span>4 – 31 січня</span></li>
+      <li class="study" style="flex:15"><b>Пари</b><span>1 лютого – 16 травня</span></li>
+      <li class="exam" style="flex:5"><b>Сесія</b><span>17 травня – 6 червня</span></li>
+      <li class="rest" style="flex:9"><b>Канікули</b><span>7 червня – 31 серпня</span></li>
+    </ol>
+    <p class="src">Дати для очної форми з <a href="https://osvita.kpi.ua/grafik">графіка освітнього процесу КПІ</a>. Весняні дати стосуються 1–3 курсів бакалаврату; у 4 курсу і деяких спеціальностей вони інші. Якщо у вас у цей час є пари, вимкніть паузу в налаштуваннях.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap row flip">
+    <img class="shot" src="img/windows-session.webp" width="1240" height="740" loading="lazy" alt="Windows: екран «Сьогодні» під час сесії зі снігом, гірляндою і кнопкою «Розклад сесії»">
+    <div>
+      <h2>На комп’ютері не заважає</h2>
+      <p>Нагадування показує сама Windows, тож застосунок можна закрити. Якщо ввімкнути запуск разом із системою, він тихо оновить розклад і одразу завершиться.</p>
+    </div>
+  </div>
+</section>
+
+<section class="soft" id="install">
+  <div class="wrap">
+    <h2>Встановлення</h2>
+    <div class="steps">
+      <div>
+        <h3>Windows 11</h3>
+        <ol>
+          <li>Завантажте <a href="https://github.com/matematik1/kpi-schedule/releases/latest/download/KpiSchedule-Setup.exe">KpiSchedule-Setup.exe</a> і запустіть його.</li>
+          <li>Якщо Windows попередить про невідомого видавця, натисніть «Докладніше», потім «Виконати в будь-якому разі».</li>
+          <li>Прийміть ліцензію й оберіть параметри.</li>
+        </ol>
+        <p>Попередження з’являється, бо інсталятор не має платного цифрового підпису. Права адміністратора не потрібні. Щоб оновитися, запустіть інсталятор ще раз.</p>
+      </div>
+      <div>
+        <h3>Android</h3>
+        <ol>
+          <li>Завантажте <a href="https://github.com/matematik1/kpi-schedule/releases/latest/download/kpi-schedule-android.apk">APK</a> і відкрийте файл.</li>
+          <li>Дозвольте встановлення з цього джерела.</li>
+          <li>Відкрийте застосунок і дозвольте сповіщення.</li>
+        </ol>
+        <p>На Xiaomi увімкніть для застосунку «Автозапуск» і поставте «Без обмежень» для батареї, інакше система може блокувати нагадування.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap cols">
+    <div>
+      <h2>Розклад КПІ</h2>
+      <p>Неофіційний студентський застосунок, не пов’язаний з адміністрацією КПІ ім. Ігоря Сікорського. Розклад береться із сайту <a href="https://schedule.kpi.ua">schedule.kpi.ua</a>.</p>
+    </div>
+    <div>
+      <h2>Проєкт</h2>
+      <ul>
+        <li><a href="https://github.com/matematik1/kpi-schedule">Код на GitHub</a></li>
+        <li><a href="https://github.com/matematik1/kpi-schedule/releases">Версії та зміни</a></li>
+        <li><a href="https://github.com/matematik1/kpi-schedule/issues">Повідомити про помилку</a></li>
+        <li><a href="https://github.com/matematik1/kpi-schedule/blob/main/LICENSE">Ліцензія MIT</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Зв’язок</h2>
+      <ul><li><a href="https://discord.com/users/991689794742669405">Написати автору в Discord</a></li></ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Стан навчального року і поточна пара за Києвом
+  var breaks = [
+    ['2026-12-14', '2027-01-03', 'Зараз сесія. Пари повернуться 1 лютого'],
+    ['2027-01-04', '2027-01-31', 'Зараз канікули. Пари повернуться 1 лютого'],
+    ['2027-05-17', '2027-06-06', 'Зараз сесія. Пари повернуться 1 вересня'],
+    ['2027-06-07', '2027-08-31', 'Зараз канікули. Пари повернуться 1 вересня']
+  ];
+  var starts = [510, 625, 740, 855, 970, 1110];
+  var items = document.querySelectorAll('#bells li');
+  function kyiv() {
+    var o = {};
+    new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Kiev', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short'})
+      .formatToParts(new Date()).forEach(function (p) { o[p.type] = p.value; });
+    return o;
+  }
+  function tick() {
+    var k = kyiv(), day = k.year + '-' + k.month + '-' + k.day, min = +k.hour * 60 + +k.minute;
+    var b = breaks.filter(function (x) { return day >= x[0] && day <= x[1]; })[0];
+    document.getElementById('state').textContent = b ? b[2] : 'У Києві ' + k.hour + ':' + k.minute;
+    items.forEach(function (li, i) {
+      li.classList.toggle('now', !b && k.weekday !== 'Sun' && min >= starts[i] && min < starts[i] + 95);
+    });
+    return k;
+  }
+  var k = tick();
+  setInterval(tick, 30000);
+
+  // Гірлянда з 1 грудня до 14 січня, як у застосунку
+  if (k.month === '12' || (k.month === '01' && +k.day <= 14)) {
+    document.documentElement.classList.add('festive');
+    var svg = document.getElementById('garland'), colors = ['#ff5a5f', '#ffc233', '#45c486', '#6ea8ff'];
+    var draw = function () {
+      var w = innerWidth, n = Math.max(2, Math.round(w / 190)), s = w / n, d = 'M0 0', out = '';
+      for (var i = 0; i < n; i++) {
+        d += ' Q' + s * (i + .5) + ' 30 ' + s * (i + 1) + ' 0';
+        for (var j = 0; j < 6; j++) {
+          var u = (j + .5) / 6;
+          out += '<ellipse cx="' + s * (i + u) + '" cy="' + (60 * u * (1 - u) + 7) + '" rx="4" ry="5.5" fill="' + colors[(i * 6 + j) % 4] + '"/>';
+        }
+      }
+      svg.innerHTML = '<path d="' + d + '" fill="none" stroke="#7fa893" stroke-width="1.5"/>' + out;
+    };
+    draw();
+    addEventListener('resize', draw);
+  }
+})();
+</script>
+</body>
+</html>

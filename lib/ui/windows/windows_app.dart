@@ -9,6 +9,7 @@ import '../../app/app_controller.dart';
 import '../../core/strings.dart';
 import '../../data/settings.dart';
 import '../common.dart';
+import '../festive.dart';
 import 'win_pages.dart';
 import 'win_settings.dart';
 
@@ -41,8 +42,8 @@ class _WindowsAppState extends State<WindowsApp> {
     });
   }
 
-  FluentThemeData _theme(Brightness b) {
-    final accent = SystemTheme.accentColor.accent.toAccentColor();
+  FluentThemeData _theme(Brightness b, {required bool festive}) {
+    final accent = (festive ? kFestiveGreen : SystemTheme.accentColor.accent).toAccentColor();
     final mica = WindowsApp.supportsMica;
     return FluentThemeData(
       brightness: b,
@@ -70,8 +71,8 @@ class _WindowsAppState extends State<WindowsApp> {
         AppThemeMode.dark => ThemeMode.dark,
         AppThemeMode.system => ThemeMode.system,
       },
-      theme: _theme(Brightness.light),
-      darkTheme: _theme(Brightness.dark),
+      theme: _theme(Brightness.light, festive: c.festive),
+      darkTheme: _theme(Brightness.dark, festive: c.festive),
       locale: s.locale,
       supportedLocales: const [Locale('uk'), Locale('en')],
       localizationsDelegates: const [
@@ -101,7 +102,7 @@ class _WindowsShellState extends State<WindowsShell> {
     final theme = FluentTheme.of(context);
     final local = localNowLabel(c);
 
-    return NavigationView(
+    final view = NavigationView(
       titleBar: TitleBar(
         isBackButtonVisible: false,
         title: Text(s.appName),
@@ -143,6 +144,17 @@ class _WindowsShellState extends State<WindowsShell> {
           PaneItem(icon: const Icon(FluentIcons.settings), title: Text(s.settings), body: const WinSettingsPage()),
         ],
       ),
+    );
+    if (!c.festive) return view;
+    final dark = theme.brightness == Brightness.dark;
+    final behind = WindowsApp.supportsMica;
+    return Stack(
+      children: [
+        // З Mica вікно прозоре, тож сніг іде за вмістом і не заважає читати.
+        if (behind) Positioned.fill(child: FestiveOverlay(dark: dark, garland: false)),
+        Padding(padding: const EdgeInsets.only(top: kGarlandHeight), child: view),
+        Positioned.fill(child: FestiveOverlay(dark: dark, snow: !behind)),
+      ],
     );
   }
 }

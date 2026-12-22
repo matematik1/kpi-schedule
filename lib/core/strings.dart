@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../app/app_controller.dart';
 import '../data/models.dart';
+import 'academic_calendar.dart';
 
 /// Тексти інтерфейсу. Українська за замовчуванням, англійська — у налаштуваннях.
 /// Назви предметів приходять з API українською і не перекладаються.
@@ -86,6 +87,7 @@ class S {
   String duration(Duration d) {
     final m = d.inMinutes < 1 ? 1 : d.inMinutes;
     final h = m ~/ 60, r = m % 60;
+    if (h >= 48) return tr('${h ~/ 24} дн', '${h ~/ 24} days');
     if (h == 0) return tr('$r хв', '$r min');
     if (r == 0) return tr('$h год', '$h h');
     return tr('$h год $r хв', '$h h $r min');
@@ -172,6 +174,22 @@ class S {
   String get themeSystem => tr('Як у системі', 'System');
   String get themeLight => tr('Світла', 'Light');
   String get themeDark => tr('Темна', 'Dark');
+
+  String get festiveTitle => tr('Новорічна тема', 'New Year theme');
+  String get festiveDesc => tr('Сніг, гірлянда і святкові кольори. «Авто»: з 1 грудня до 14 січня',
+      'Snow, a garland and festive colors. Auto: December 1 to January 14');
+  String get festiveAuto => tr('Авто', 'Auto');
+
+  // ---------- Сесія та канікули ----------
+  String get pauseTitle => tr('Не турбувати під час сесії та канікул', 'Pause during exams and holidays');
+  String get pauseDesc => tr('Дати за графіком освітнього процесу КПІ. Вимкніть, якщо у вас у цей час є пари',
+      'Dates follow the KPI academic calendar. Turn off if you have classes then');
+  String breakTitle(BreakKind k) => k == BreakKind.session ? tr('Зараз сесія', 'Exam session') : tr('Канікули', 'Holidays');
+  String dayMonth(DateTime d) => tr('${d.day} ${monthsGen[d.month - 1]}', '${monthsGen[d.month - 1]} ${d.day}');
+  String breakText(StudyBreak b, DateTime resume) => tr(
+      'До ${dayMonth(b.last)} включно. Пари і сповіщення про них повернуться ${dayMonth(resume)}.',
+      'Until ${dayMonth(b.last)}. Classes and their notifications resume on ${dayMonth(resume)}.');
+  String get examSchedule => tr('Розклад сесії', 'Exam schedule');
 
   // ---------- Сповіщення ----------
   String get channelName => tr('Нагадування про пари', 'Class reminders');

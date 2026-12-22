@@ -1,9 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kpi_schedule/app/app_controller.dart';
+import 'package:kpi_schedule/core/academic_calendar.dart';
 import 'package:kpi_schedule/core/kyiv_time.dart';
 import 'package:kpi_schedule/data/kpi_api.dart';
 import 'package:kpi_schedule/data/models.dart';
+import 'package:kpi_schedule/data/settings.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUpAll(KyivTime.init);
@@ -63,6 +67,37 @@ void main() {
     test('понеділок тижня', () {
       expect(KyivTime.mondayOf(DateTime.utc(2026, 12, 3)), DateTime.utc(2026, 11, 30));
       expect(KyivTime.mondayOf(DateTime.utc(2026, 12, 6)), DateTime.utc(2026, 11, 30));
+    });
+  });
+
+  group('Сесія та канікули', () {
+    test('межі за графіком КПІ 2026/2027', () {
+      expect(AcademicCalendar.on(DateTime.utc(2026, 12, 13)), isNull);
+      expect(AcademicCalendar.on(DateTime.utc(2026, 12, 14))!.kind, BreakKind.session);
+      expect(AcademicCalendar.on(DateTime.utc(2027, 1, 3))!.kind, BreakKind.session);
+      expect(AcademicCalendar.on(DateTime.utc(2027, 1, 4))!.kind, BreakKind.holidays);
+      expect(AcademicCalendar.on(DateTime.utc(2027, 1, 31))!.kind, BreakKind.holidays);
+      expect(AcademicCalendar.on(DateTime.utc(2027, 2, 1)), isNull);
+    });
+
+    test('після сесії йдуть канікули, пари з 1 лютого', () {
+      final b = AcademicCalendar.on(DateTime.utc(2026, 12, 22))!;
+      expect(AcademicCalendar.classesResume(b), DateTime.utc(2027, 2, 1));
+    });
+
+    test('у перерву пар для сповіщень немає, доки паузу не вимкнено', () async {
+      SharedPreferences.setMockInitialValues({});
+      final settings = await AppSettings.load();
+      final c = AppController(settings);
+      const week = '[{"day":"Пн","pairs":[{"name":"Фізика","type":"Лек","time":"08:30:00","tag":"lec"}]}]';
+      c.schedule = Schedule.parse('{"scheduleFirstWeek":$week,"scheduleSecondWeek":$week}');
+      expect(c.heldOn(DateTime.utc(2026, 12, 7)), hasLength(1));
+      expect(c.heldOn(DateTime.utc(2026, 12, 21)), isEmpty);
+      expect(c.heldOn(DateTime.utc(2027, 1, 11)), isEmpty);
+      expect(c.heldOn(DateTime.utc(2027, 2, 1)), hasLength(1));
+      settings.pauseOnBreaks = false;
+      expect(c.heldOn(DateTime.utc(2026, 12, 21)), hasLength(1));
+      c.dispose();
     });
   });
 

@@ -1,6 +1,7 @@
 import 'package:fluent_ui/fluent_ui.dart';
 
 import '../../app/app_controller.dart';
+import '../../core/academic_calendar.dart';
 import '../../core/kyiv_time.dart';
 import '../../core/strings.dart';
 import '../../data/models.dart';
@@ -68,6 +69,30 @@ Widget _typeBadge(BuildContext context, LessonView v, {bool short = false, bool 
   );
 }
 
+/// Сесія або канікули: до якого числа і коли повернуться пари.
+class _BreakBar extends StatelessWidget {
+  const _BreakBar();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppScope.of(context);
+    final s = S.of(context);
+    final b = c.currentBreak;
+    if (b == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: InfoBar(
+        title: Text(s.breakTitle(b.kind)),
+        content: Text(s.breakText(b, AcademicCalendar.classesResume(b))),
+        action: b.kind == BreakKind.session
+            ? Button(onPressed: () => NotificationService.openUrl(examScheduleUrl(c)), child: Text(s.examSchedule))
+            : null,
+        isLong: true,
+      ),
+    );
+  }
+}
+
 class _Notice extends StatelessWidget {
   const _Notice();
 
@@ -125,7 +150,9 @@ class WinTodayPage extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         const _Notice(),
-        LayoutBuilder(
+        const _BreakBar(),
+        // У перерву наступна пара ще зі старого семестру, тож її не показуємо.
+        if (c.currentBreak == null) LayoutBuilder(
           builder: (context, box) {
             if (box.maxWidth < 900) {
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [list, const SizedBox(height: 16), const _NextPanel()]);
@@ -369,6 +396,7 @@ class WinWeekPage extends StatelessWidget {
       header: PageHeader(title: Text(s.weekSchedule), commandBar: _refreshButton(context)),
       children: [
         const _Notice(),
+        const _BreakBar(),
         Wrap(
           spacing: 8,
           runSpacing: 8,

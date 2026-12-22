@@ -8,6 +8,9 @@ import 'models.dart';
 
 enum AppThemeMode { system, light, dark }
 
+/// Новорічна тема: auto вмикає її сама з 1 грудня до 14 січня.
+enum FestiveMode { auto, on, off }
+
 /// Налаштування користувача, збережені локально.
 class AppSettings extends ChangeNotifier {
   AppSettings._(this._p);
@@ -22,6 +25,9 @@ class AppSettings extends ChangeNotifier {
 
   AppThemeMode get themeMode => AppThemeMode.values.byName(_p.getString('theme') ?? 'system');
   set themeMode(AppThemeMode v) => _setString('theme', v.name);
+
+  FestiveMode get festiveMode => FestiveMode.values.byName(_p.getString('festive') ?? 'auto');
+  set festiveMode(FestiveMode v) => _setString('festive', v.name);
 
   // ---------- Група (за замовчуванням ІП-о51, groupId=5835) ----------
   int get groupId => _p.getInt('groupId') ?? 5835;
@@ -44,6 +50,10 @@ class AppSettings extends ChangeNotifier {
 
   bool get startOn => _p.getBool('startOn') ?? true;
   set startOn(bool v) => _setBool('startOn', v);
+
+  /// Не сповіщати про пари під час сесії та канікул.
+  bool get pauseOnBreaks => _p.getBool('pauseOnBreaks') ?? true;
+  set pauseOnBreaks(bool v) => _setBool('pauseOnBreaks', v);
 
   /// Чи вже просили дозвіл на точні будильники (Android 12+), щоб не питати щоразу.
   bool get askedExactAlarm => _p.getBool('askedExactAlarm') ?? false;
