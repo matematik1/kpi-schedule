@@ -7,9 +7,9 @@
 <meta name="description" content="Безкоштовний застосунок із розкладом пар КПІ: сам визначає тиждень, нагадує про пару, відкриває Zoom чи Meet і мовчить під час сесії та канікул.">
 <meta property="og:title" content="Розклад КПІ">
 <meta property="og:description" content="Розклад пар, посилання на заняття і нагадування за київським часом. Windows і Android.">
-<meta property="og:image" content="https://matematik1.github.io/kpi-schedule/img/logo.png">
+<meta property="og:image" content="https://matematik1.github.io/kpi-schedule/img/logo.png?v=2">
 <meta property="og:type" content="website">
-<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="icon" type="image/png" href="img/favicon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -41,7 +41,7 @@ nav{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding:36px 0 0
 nav a{color:#fff;text-decoration:none;padding:8px 0}
 nav a:hover{text-decoration:underline}
 nav .brand{display:flex;align-items:center;gap:10px;font-weight:700;margin-right:auto}
-nav .brand img{width:36px;height:36px;background:#fff;border-radius:8px;padding:3px}
+nav .brand img{width:60px;height:60px;background:#fff;border-radius:12px;padding:4px}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:64px;align-items:center;padding:56px 0 72px}
 .lead{font-size:20px;line-height:1.5;color:#d5def4;max-width:34ch;margin:20px 0 32px}
 .get{display:flex;flex-wrap:wrap;gap:12px}
@@ -52,7 +52,7 @@ nav .brand img{width:36px;height:36px;background:#fff;border-radius:8px;padding:
 .btn:hover{filter:brightness(1.08)}
 .note{font-size:14px;color:#b9c6e6;margin-top:18px}
 
-/* Розклад дзвінків як сторінка календаря з логотипа */
+/* Розклад дзвінків як аркуш календаря */
 .bells{background:#fff;color:#17264d;border-radius:18px;padding:30px 24px 16px;position:relative}
 .bells::before,.bells::after{content:"";position:absolute;top:-13px;width:14px;height:34px;border-radius:8px;background:#fff;border:3px solid var(--navy)}
 .bells::before{left:64px}.bells::after{right:64px}
@@ -110,7 +110,7 @@ footer li{padding:5px 0}
   <svg class="garland" id="garland" aria-hidden="true"></svg>
   <div class="wrap">
     <nav aria-label="Головне меню">
-      <a class="brand" href="#"><img src="img/logo.png" alt="" width="36" height="36">Розклад КПІ</a>
+      <a class="brand" href="#"><img src="img/logo.png?v=2" alt="" width="60" height="60">Розклад КПІ</a>
       <a href="#features">Можливості</a>
       <a href="#calendar">Сесія та канікули</a>
       <a href="#install">Встановлення</a>
@@ -183,7 +183,7 @@ footer li{padding:5px 0}
 
 <section>
   <div class="wrap row flip">
-    <img class="shot" src="img/windows-session.webp" width="1240" height="740" loading="lazy" alt="Windows: екран «Сьогодні» під час сесії зі снігом, гірляндою і кнопкою «Розклад сесії»">
+    <img class="shot" src="img/windows-session.webp?v=2" width="1240" height="740" loading="lazy" alt="Windows: екран «Сьогодні» під час сесії зі снігом, гірляндою і кнопкою «Розклад сесії»">
     <div>
       <h2>На комп’ютері не заважає</h2>
       <p>Нагадування показує сама Windows, тож застосунок можна закрити. Якщо ввімкнути запуск разом із системою, він тихо оновить розклад і одразу завершиться.</p>

@@ -41,7 +41,7 @@
 
 ## Іконки
 
-Усі іконки генеруються з одного логотипа: `python tools/make_icons.py <logo.webp>` створює `windows/runner/resources/app_icon.ico`, іконки Android (звичайна й adaptive), білу іконку для рядка стану і `assets/icon/logo.png`.
+Усі іконки генеруються з одного логотипа: `python tools/make_icons.py <logo.webp>` створює `windows/runner/resources/app_icon.ico`, іконки Android (звичайна й adaptive), білу іконку для рядка стану, логотип екрана запуску, `assets/icon/logo.png` і логотип сайту.
 
 ## Пам'ять
 

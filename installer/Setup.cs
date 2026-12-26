@@ -207,22 +207,17 @@ namespace KpiSetup
 
         FrameworkElement Logo(double size)
         {
-            string acc = "#3E5BA9";
-            var canvas = new Canvas { Width = 16, Height = 16 };
-            Action<double, double, double, double, double, string> rect = (x, y, w, h, r, fill) =>
+            var bmp = new System.Windows.Media.Imaging.BitmapImage();
+            using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("logo.png"))
             {
-                var rc = new System.Windows.Shapes.Rectangle { Width = w, Height = h, RadiusX = r, RadiusY = r, Fill = B(fill) };
-                Canvas.SetLeft(rc, x); Canvas.SetTop(rc, y); canvas.Children.Add(rc);
-            };
-            rect(1.5, 3, 13, 11, 2.5, "#FFFFFF");
-            rect(1.5, 3, 13, 3.6, 1.8, "#BFD0FF");
-            rect(4, 8.6, 3, 2.2, 0.6, acc);
-            rect(9, 8.6, 3, 2.2, 0.6, acc);
-            return new Border
-            {
-                Width = size, Height = size, CornerRadius = new CornerRadius(size * 0.25), Background = B(acc),
-                Child = new Viewbox { Width = size * 0.62, Height = size * 0.62, Child = canvas }
-            };
+                bmp.BeginInit();
+                bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                bmp.StreamSource = s;
+                bmp.EndInit();
+            }
+            var img = new Image { Source = bmp, Width = size, Height = size };
+            RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+            return img;
         }
 
         new FrameworkElement Icon(string pathData, string stroke, double size, double thick)
